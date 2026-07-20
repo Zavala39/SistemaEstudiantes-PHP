@@ -14,11 +14,17 @@
  *    - Constructores con parámetros
  *    - Métodos públicos (getters, setters y de negocio)
  *    - Encapsulamiento con atributos privados
+ *    - HERENCIA: subclases EstudianteBecado y
+ *      EstudianteDeportista que extienden a Estudiante,
+ *      reutilizan sus miembros, sobrescriben métodos y
+ *      agregan métodos exclusivos (Actividad de Herencia)
  * ============================================================
  */
 
 // Importamos las clases que vamos a usar
 require_once 'Estudiante.php';
+require_once 'EstudianteBecado.php';      // Subclase (herencia)
+require_once 'EstudianteDeportista.php';  // Subclase (herencia)
 require_once 'GestorEstudiantes.php';
 
 echo "\n";
@@ -87,8 +93,70 @@ echo "¿Está aprobado? " . ($est4->estaAprobado() ? "Sí ✓" : "No ✗") . "\n
 echo "\n─── Eliminando un estudiante ───\n\n";
 $gestor->eliminarEstudiante("IDS-003");
 
+
 // ─────────────────────────────────────────────────────────────
-// 7. RESUMEN FINAL
+// 7. HERENCIA: INSTANCIACIÓN DE LAS SUBCLASES
+//    Creamos objetos de las clases DERIVADAS. Cada constructor
+//    llama internamente a parent::__construct() para inicializar
+//    los atributos heredados de la clase base Estudiante.
+// ─────────────────────────────────────────────────────────────
+echo "\n═══════════ DEMOSTRACIÓN DE HERENCIA ═══════════\n\n";
+echo "─── Registrando estudiantes de las subclases ───\n\n";
+
+$becado     = new EstudianteBecado("María Fernanda Solís", "IDS-005", 20,
+                                   "Ingeniería en Software", 9.1, 60.0, "Académica");
+$deportista = new EstudianteDeportista("Diego Ramírez Peña", "IDS-006", 21,
+                                       "Ingeniería en Sistemas", 6.4, "Futbol", 18);
+
+// El gestor acepta objetos Estudiante; como las subclases
+// HEREDAN de Estudiante, también puede administrarlas
+// (una subclase "es un" Estudiante).
+$gestor->agregarEstudiante($becado);
+$gestor->agregarEstudiante($deportista);
+
+// ─────────────────────────────────────────────────────────────
+// 8. REUTILIZACIÓN DE MIEMBROS HEREDADOS
+//    Llamamos métodos definidos en la CLASE BASE sobre objetos
+//    de las SUBCLASES: no fue necesario reescribirlos.
+// ─────────────────────────────────────────────────────────────
+echo "\n─── Reutilización de métodos heredados de la clase base ───\n\n";
+echo "Nombre (heredado)    : " . $becado->getNombre() . "\n";
+echo "Matrícula (heredado) : " . $becado->getMatricula() . "\n";
+echo "Carrera (heredado)   : " . $deportista->getCarrera() . "\n";
+echo "Promedio (heredado)  : " . $deportista->getPromedio() . "\n";
+
+// ─────────────────────────────────────────────────────────────
+// 9. MÉTODOS EXCLUSIVOS DE CADA SUBCLASE
+//    Estos métodos NO existen en la clase base.
+// ─────────────────────────────────────────────────────────────
+echo "\n─── Métodos exclusivos de las subclases ───\n\n";
+echo "Colegiatura de {$becado->getNombre()} con beca del {$becado->getPorcentajeBeca()}%:\n";
+echo "  Colegiatura base: $12,500.00  →  A pagar: $" . number_format($becado->calcularColegiatura(12500), 2) . "\n";
+echo "  ¿Conserva la beca (promedio >= 8.5)? " . ($becado->conservaBeca() ? "Sí ✓" : "No ✗") . "\n\n";
+echo "{$deportista->getNombre()} practica {$deportista->getDeporte()} ({$deportista->getHorasEntrenamiento()} hrs/semana)\n";
+echo "  ¿Es de alto rendimiento? " . ($deportista->esAltoRendimiento() ? "Sí ★" : "No") . "\n";
+
+// ─────────────────────────────────────────────────────────────
+// 10. SOBRESCRITURA DE MÉTODOS (OVERRIDE)
+//     estaAprobado() se comporta DIFERENTE según la clase:
+//     - Clase base Estudiante      : aprueba con promedio >= 7.0
+//     - Subclase EstudianteDeportista: aprueba con promedio >= 6.0
+// ─────────────────────────────────────────────────────────────
+echo "\n─── Sobrescritura del método estaAprobado() ───\n\n";
+$comparacion = new Estudiante("Alumno Regular", "IDS-000", 20, "Ing. en Sistemas", 6.4);
+echo "Con el MISMO promedio (6.4):\n";
+echo "  Estudiante (clase base)        → " . ($comparacion->estaAprobado() ? "Aprobado ✓" : "Reprobado ✗") . " (regla: >= 7.0)\n";
+echo "  EstudianteDeportista (subclase) → " . ($deportista->estaAprobado() ? "Aprobado ✓" : "Reprobado ✗") . " (regla especial: >= 6.0)\n";
+
+// mostrarInfo() también está sobrescrito: cada subclase llama a
+// parent::mostrarInfo() y agrega sus datos propios.
+echo "\n─── mostrarInfo() sobrescrito con parent:: ───\n\n";
+$becado->mostrarInfo();
+echo "\n";
+$deportista->mostrarInfo();
+
+// ─────────────────────────────────────────────────────────────
+// 11. RESUMEN FINAL
 // ─────────────────────────────────────────────────────────────
 echo "\n─── Resumen final ───\n\n";
 echo "Total de estudiantes registrados: " . $gestor->totalEstudiantes() . "\n";
